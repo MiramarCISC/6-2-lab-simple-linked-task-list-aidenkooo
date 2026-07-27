@@ -4,62 +4,95 @@
 using namespace std;
 
 bool isValidPriority(int priority) {
-    // TODO: Return true when priority is from 1 to 5.
-    return false;
+    return priority >= 1 && priority <= 5;
 }
 
 Task createTask(string description, int priority) {
     Task task;
 
-    // TODO:
-    // Store the description.
-    // Store the priority if valid; otherwise store 1.
-    // New tasks should start as not completed.
+    task.description = description;
+    task.priority = isValidPriority(priority) ? priority : 1;
+    task.completed = false;
 
     return task;
 }
 
 void insertFront(TaskNode*& head, Task task) {
-    // TODO:
-    // Dynamically allocate a new TaskNode.
-    // Store task in the node.
-    // Point the new node to the old head.
-    // Update head.
+    TaskNode* newNode = new TaskNode;
+    newNode->data = task;
+    newNode->next = head;
+    head = newNode;
 }
 
 int countTasks(const TaskNode* head) {
-    // TODO: Traverse the list and count nodes.
-    return 0;
+    int count = 0;
+    const TaskNode* current = head;
+
+    while (current != nullptr) {
+        count++;
+        current = current->next;
+    }
+
+    return count;
 }
 
 TaskNode* findTask(TaskNode* head, string description) {
-    // TODO:
-    // Traverse the list.
-    // Return the first node whose task description matches.
-    // Return nullptr if not found.
+    TaskNode* current = head;
+
+    while (current != nullptr) {
+        if (current->data.description == description) {
+            return current;
+        }
+        current = current->next;
+    }
+
     return nullptr;
 }
 
 bool markTaskComplete(TaskNode* head, string description) {
-    // TODO:
-    // Find the task.
-    // If found, set completed to true and return true.
-    // Otherwise return false.
+    TaskNode* found = findTask(head, description);
+
+    if (found != nullptr) {
+        found->data.completed = true;
+        return true;
+    }
+
     return false;
 }
 
 int removeCompletedTasks(TaskNode*& head) {
-    // TODO:
-    // Remove all completed tasks.
-    // Return the number of removed nodes.
-    // Be sure to handle completed tasks at the head of the list.
-    return 0;
+    int removedCount = 0;
+
+    // Remove completed nodes at the front of the list first.
+    while (head != nullptr && head->data.completed) {
+        TaskNode* toDelete = head;
+        head = head->next;
+        delete toDelete;
+        removedCount++;
+    }
+
+    // Walk the rest of the list, removing completed nodes as we go.
+    TaskNode* current = head;
+    while (current != nullptr && current->next != nullptr) {
+        if (current->next->data.completed) {
+            TaskNode* toDelete = current->next;
+            current->next = toDelete->next;
+            delete toDelete;
+            removedCount++;
+        } else {
+            current = current->next;
+        }
+    }
+
+    return removedCount;
 }
 
 void clearTasks(TaskNode*& head) {
-    // TODO:
-    // Delete every node in the list.
-    // Set head to nullptr.
+    while (head != nullptr) {
+        TaskNode* toDelete = head;
+        head = head->next;
+        delete toDelete;
+    }
 }
 
 void printTask(const Task& task) {
